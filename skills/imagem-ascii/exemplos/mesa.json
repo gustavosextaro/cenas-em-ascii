@@ -1,0 +1,11 @@
+{
+  "imagem": "mesa.png",
+  "colunas": 140,
+  "efeitos": [
+    {"tipo": "fumaca", "velocidade": 0.6, "onde": [{"retangulo": [23, 56, 37, 71.5]}]},
+    {"tipo": "piscar", "forca": 0.6, "onde": [{"retangulo": [52, 42, 84.5, 72]}]},
+    {"tipo": "brilho", "forca": 1.5, "onde": [{"retangulo": [11, 12, 43, 49], "cor": "#fff0be", "tolerancia": 150}]}
+  ],
+  "mouse": true,
+  "entrada": true
+}

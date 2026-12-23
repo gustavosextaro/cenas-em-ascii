@@ -1,0 +1,8 @@
+{
+  "name": "cenas-em-ascii",
+  "description": "Skills para criar cenas animadas em ASCII.",
+  "owner": { "name": "gustavosextaro" },
+  "plugins": [
+    { "name": "cenas-em-ascii", "source": "./", "description": "Wallpapers animados e animações para site em ASCII, feitos só com código." }
+  ]
+}

@@ -1,0 +1,78 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Editor de imagem em ASCII animado</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,#171717);background:var(--background,#fff)}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px}
+@media(max-width:620px){.w{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:auto;border-radius:var(--radius,8px);cursor:crosshair;touch-action:none}
+.view{background:#0a0d12;border-radius:var(--radius,8px);overflow:hidden;align-self:start}
+h3{font-size:14px;margin:0 0 8px;font-weight:600}section{margin-bottom:20px}
+.r{display:flex;flex-wrap:wrap;gap:4px}
+button,select,.file{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border,#ddd);border-radius:var(--radius,8px);background:var(--background,#fff);color:var(--foreground,#171717);cursor:pointer}
+button:hover,.file:hover{background:var(--accent,#f3f3f3);color:var(--accent-foreground,#171717)}
+button[aria-pressed=true],.main{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+.file{display:block;text-align:center}.file input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.file:focus-within{outline:2px solid var(--ring,#2563eb);outline-offset:2px}
+label.s{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;margin-top:8px}input[type=range]{width:100%;margin:0;min-width:0}select{width:100%}
+p{margin:8px 0 0;color:var(--muted-foreground,#666);font-size:13px}
+textarea{width:100%;height:80px;margin-top:8px;font:11px var(--font-mono,monospace);background:var(--background,#fff);color:var(--foreground,#171717);border:1px solid var(--border,#ddd);border-radius:var(--radius,8px)}
+</style>
+<div class="w"><div><div class="view"><canvas id="c" aria-label="Prévia da imagem em caracteres"></canvas></div><p id="msg" role="status">Imagem de exemplo. Pinte sobre ela para aplicar o efeito escolhido.</p></div>
+<div>
+<section><h3>1. Imagem</h3><label class="file main">Enviar imagem<input type="file" id="file" accept="image/*"></label>
+<label class="s">Detalhe<input type="range" id="cols" min="60" max="200" step="10" value="130"></label></section>
+<section><h3>2. Pinte os efeitos</h3><div class="r" id="fx"><button data-b="1">Vento</button><button data-b="2">Água</button><button data-b="4">Brilho</button><button data-b="0">Borracha</button></div>
+<label class="s">Pincel<input type="range" id="size" min="3" max="35" value="12"></label>
+<div class="r" style="margin-top:8px"><button id="all">Aplicar em tudo</button><button id="clear">Limpar tudo</button></div></section>
+<section><h3>3. Clima e movimento</h3><select id="part" aria-label="Partículas"><option value="">Sem partículas</option><option value="neve">Neve</option><option value="chuva">Chuva</option><option value="folhas">Folhas</option><option value="vagalumes">Vaga-lumes</option></select>
+<label class="s">Força<input type="range" id="force" min="0" max="3" step=".1" value="1"></label>
+<label class="s">Velocidade<input type="range" id="speed" min=".2" max="3" step=".1" value="1"></label>
+<label style="display:block;margin-top:8px"><input type="checkbox" id="mouse" checked> Reagir ao mouse</label></section>
+<section><h3>4. Levar para o site</h3><div class="r"><button class="main" id="copy">Copiar código</button><button id="down">Baixar HTML</button></div><textarea id="code" readonly hidden aria-label="Código gerado"></textarea></section>
+</div></div>
+<script id="motor">
+/*MOTOR*/
+</script>
+<script>
+const MOTOR=document.getElementById('motor').textContent.trim();
+const $=i=>document.getElementById(i),N=240,mask=new Uint8Array(N*N),cfg={editor:1,w:0,h:0,d:null,camadas:['vento','agua','brilho'].map(tipo=>({tipo,forca:1,vel:1})),particulas:null,quantidade:1,mouse:true,pinta:false};
+let origem,bit=1;
+function grade(){
+  const w=+$('cols').value,h=Math.max(10,Math.min(260,Math.round(w*origem.height/origem.width))),c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(origem,0,0,w,h);const p=g.getImageData(0,0,w,h).data;
+  for(let i=0;i<w*h;i++)p[i*4+3]=p[i*4+3]<110?128:0;cfg.w=w;cfg.h=h;cfg.d=p;efeitos();
+}
+function efeitos(){const{w,h,d}=cfg;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4+3;d[i]=d[i]&128|mask[Math.floor((y+.5)/h*N)*N+Math.floor((x+.5)/w*N)]}velho()}
+function velho(){$('code').hidden=true}
+function exemplo(){
+  const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');
+  let a=g.createLinearGradient(0,0,0,290);a.addColorStop(0,'#2b2f77');a.addColorStop(.55,'#d9608a');a.addColorStop(1,'#ffc46b');g.fillStyle=a;g.fillRect(0,0,640,480);
+  g.fillStyle='#fff0b8';g.beginPath();g.arc(400,205,44,0,7);g.fill();
+  const serra=(b,m,cor)=>{g.fillStyle=cor;g.beginPath();g.moveTo(0,290);for(let x=0;x<=640;x+=8)g.lineTo(x,b-Math.abs(Math.sin(x*.011+m))*70-Math.sin(x*.05+m)*8);g.lineTo(640,290);g.fill()};serra(270,1,'#8a4a86');serra(292,2.6,'#4b2f69');
+  g.save();g.translate(0,580);g.scale(1,-1);g.globalAlpha=.75;g.drawImage(c,0,100,640,190,0,100,640,190+0);g.restore();
+  a=g.createLinearGradient(0,290,0,480);a.addColorStop(0,'#30407a55');a.addColorStop(1,'#142a5add');g.fillStyle=a;g.fillRect(0,290,640,190);
+  g.fillStyle='#23492f';g.beginPath();g.moveTo(0,400);g.quadraticCurveTo(190,395,300,480);g.lineTo(0,480);g.fill();
+  g.fillStyle='#51301f';g.fillRect(108,240,20,180);
+  let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<520;i++){const k=r()*6.3,q=Math.sqrt(r());g.fillStyle=['#1f5a35','#2f8048','#64b356','#b5d765'][Math.floor(r()*4)];g.beginPath();g.arc(118+Math.cos(k)*q*105,165+Math.sin(k)*q*90,7,0,7);g.fill()}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x/N*640,Y=y/N*480;let m=0;if(Y>291&&!(X<300&&Y>398+(X/300)**2*80)&&!(X>106&&X<130))m=2;if(Math.hypot(X-400,Y-205)<48)m=4;if(((X-118)/114)**2+((Y-165)/98)**2<1)m=1;mask[y*N+x]=m}
+  return c;
+}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{origem=await createImageBitmap(f);mask.fill(0);grade();$('msg').textContent='Imagem carregada. Escolha um efeito e pinte onde ele deve acontecer.'}catch{$('msg').textContent='Não consegui abrir esse arquivo. Tente uma imagem JPG, PNG ou WebP.'}};
+$('cols').oninput=grade;
+$('force').oninput=e=>{cfg.camadas.forEach(c=>c.forca=+e.target.value);velho()};$('speed').oninput=e=>{cfg.camadas.forEach(c=>c.vel=+e.target.value);velho()};$('part').onchange=e=>{cfg.particulas=e.target.value||null;velho()};$('mouse').onchange=e=>{cfg.mouse=e.target.checked;velho()};
+const marca=()=>document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===bit));
+$('fx').onclick=e=>{if(e.target.dataset.b){bit=+e.target.dataset.b;marca()}};
+$('all').onclick=()=>{mask.fill(bit);efeitos()};$('clear').onclick=()=>{mask.fill(0);efeitos()};
+function pincel(e){const b=$('c').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*N,y=(e.clientY-b.top)/b.height*N,r=+$('size').value/100*N/2*1.2,ry=r*b.width/b.height;
+  for(let j=Math.max(0,Math.floor(y-ry));j<Math.min(N,y+ry);j++)for(let i=Math.max(0,Math.floor(x-r));i<Math.min(N,x+r);i++)if(((i-x)/r)**2+((j-y)/ry)**2<1)mask[j*N+i]=bit;efeitos()}
+$('c').onpointerdown=e=>{cfg.pinta=true;$('c').setPointerCapture(e.pointerId);pincel(e)};
+$('c').addEventListener('pointermove',e=>{if(cfg.pinta)pincel(e)});
+$('c').onpointerup=$('c').onpointercancel=()=>cfg.pinta=false;
+function codigo(){let s='';const d=cfg.d;for(let i=0;i<d.length;i+=8192)s+=String.fromCharCode(...d.subarray(i,i+8192));const id='ascii-'+Date.now().toString(36);
+  const o=JSON.stringify({w:cfg.w,h:cfg.h,camadas:cfg.camadas,particulas:cfg.particulas,quantidade:1,mouse:cfg.mouse});
+  return `<canvas id="${id}" style="display:block;width:100%;height:auto"></canvas>\n<script>(()=>{\n${MOTOR}\nconst o=${o};o.d=Uint8Array.from(atob('${btoa(s)}'),c=>c.charCodeAt(0));\nASCII.monta(document.getElementById('${id}'),o);\n})()<\/script>`}
+function mostra(){const a=$('code');a.value=codigo();a.hidden=false;return a}
+$('copy').onclick=async()=>{const a=mostra();a.focus();a.select();let ok=false;try{await navigator.clipboard.writeText(a.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('msg').textContent=ok?'Código copiado. Cole em um bloco de HTML do seu site.':'O código está selecionado. Use Ctrl+C para copiar.'};
+$('down').onclick=()=>{const a=document.createElement('a'),s=mostra().value;a.href=URL.createObjectURL(new Blob(['<!doctype html><meta charset="utf-8"><body style="margin:0;background:#0a0d12">'+s],{type:'text/html'}));a.download='imagem-ascii.html';a.click();$('msg').textContent='Se o download não começar, copie o código que apareceu abaixo dos botões.'};
+origem=exemplo();grade();marca();ASCII.monta($('c'),cfg);
+</script></html>
