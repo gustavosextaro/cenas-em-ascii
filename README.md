@@ -21,9 +21,15 @@ No Claude Code, digite uma linha de cada vez:
 /plugin install cenas-em-ascii@cenas-em-ascii
 ```
 
-Depois, abra uma conversa nova. Enquanto o repositório for privado, só instala quem tiver acesso a ele no GitHub.
+Depois, abra uma conversa nova e digite:
 
-Também é preciso ter [Python](https://www.python.org/downloads/) e [ffmpeg](https://ffmpeg.org/download.html), além destes pacotes:
+```
+/cenas-em-ascii:guia
+```
+
+O guia confere se o seu computador está pronto e mostra por onde começar. Você também pode ler aqui: **[Guia de uso](skills/guia/GUIA.md)**.
+
+É preciso ter [Python](https://www.python.org/downloads/) e [ffmpeg](https://ffmpeg.org/download.html), além destes pacotes:
 
 ```
 python -m pip install numpy opencv-python pillow
@@ -35,12 +41,13 @@ Peça em português:
 
 > Crie uma cena de um castelo na tempestade, azul e roxo, com raios distantes e bandeiras ao vento. Na abertura, um raio revela o castelo. Mostre a prévia antes de gravar.
 
-Um bom pedido diz o assunto, as cores, o que se move e como a cena nasce. Também dá para variar uma pronta: *"faça o ronin com a lua azul"*.
+Um bom pedido diz o assunto, as cores, o que se move e como a cena nasce. Também dá para variar uma pronta: *"faça o ronin com a lua azul"*. Mais exemplos e dicas no [guia de uso](skills/guia/GUIA.md).
 
 ## O que vem junto
 
 | Skill | Para que serve |
 |---|---|
+| `guia` | Mostra os primeiros passos, exemplos de pedidos e soluções de problemas. |
 | `cenas-em-ascii` | Cria cenas do zero e grava em vídeo. Traz 14 cenas prontas e dois modelos. |
 | `imagem-ascii` | Transforma uma imagem sua em animação para site. Também precisa do [Node](https://nodejs.org/). |
 
